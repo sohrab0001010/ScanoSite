@@ -2,7 +2,12 @@ import React from 'react'
 
 const AdminSidbar = () => {
   return (
-    <div>AdminSidbar</div>
+    <div
+    className='
+    min-h-screen
+    bg-white
+    '
+    >AdminSidbar</div>
   )
 }
 

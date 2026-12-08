@@ -8,6 +8,9 @@ const AdminLogin = () => {
   
   const [username,setUsername] = useState("");
   const [password,setPassword] = useState("");
+  const [getCode,setGetCode] = useState("");
+  const [forget,setForget] = useState("");
+  const [phone,setPhone] = useState("");
   
   const passwordRef = useRef(null);
   const usernameRef = useRef(null);
@@ -44,6 +47,35 @@ const handleLogin = (nameOrPhoene,pass) =>  {
     } else if (!admin) {
       console.log("incorrect username or password")
     }
+}
+
+
+const confrimPhone = async () => {
+
+  try {
+
+    const response = await fetch(
+      "http://localhost:8000/api/admin/confirm-admin.php",
+      {
+        method: "POST",
+        headers: {"Content-Type" : "application/json"},
+        body: JSON.stringify({phone})
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      console.log("شما ادمین نیستید")
+      return
+    }
+
+    console.log("کد تایید را وارد کنید")
+
+  } catch (error) {
+    console.log("خطا در ارتباط با سرور : " , error)
+  }
+
 }
 
 
@@ -106,6 +138,12 @@ const handleLogin = (nameOrPhoene,pass) =>  {
 
 
         {/* Form */}
+
+        {/*login admin*/}
+
+        {
+        forget === "" 
+        ?
         <form
         onSubmit={e => e.preventDefault()}
         dir='rtl' 
@@ -138,19 +176,19 @@ const handleLogin = (nameOrPhoene,pass) =>  {
           className="
           w-full
           max-w-64
-           bg-white
+          bg-white
           text-[1.1rem]
-           text-black
+          text-black
           outline-none
           py-2
           px-4
           border
-           border-gray-300
+          border-gray-300
           rounded-lg
           focus:border-[#0C2965]
           transition-colors
           duration-200
-           placeholder:text-gray-400
+          placeholder:text-gray-400
           "
           placeholder='نام کاربری/شماره موبایل'
           autoFocus
@@ -161,6 +199,18 @@ const handleLogin = (nameOrPhoene,pass) =>  {
           }}
           />
 
+          <span
+          className='
+          w-[80%]
+          font-medium
+          cursor-pointer
+          duration-200
+          hover:text-blue-900
+          active:text-black
+          '
+          onClick={() => setForget("forgetUsername")}
+          >بازیابی نام کاربری</span>
+
           <input 
           ref={passwordRef}
           value={password}
@@ -168,14 +218,14 @@ const handleLogin = (nameOrPhoene,pass) =>  {
           className="
           w-full
           max-w-64
-           bg-white
+          bg-white
           text-[1.1rem]
-           text-black
+          text-black
           outline-none
           py-2
           px-4
           border
-           border-gray-300
+          border-gray-300
           rounded-lg
           focus:border-[#0C2965]
           transition-colors
@@ -187,6 +237,18 @@ const handleLogin = (nameOrPhoene,pass) =>  {
             if (e.keyCode === 38) focusUsername(e)
           }}
           />
+
+          <span
+          className='
+          w-[80%]
+          font-medium
+          cursor-pointer
+          duration-200
+          hover:text-blue-900
+          active:text-black
+          '
+          onClick={() => setForget("forgetPassword")}
+          >بازیابی رمز عبور</span>
 
           <input 
           type="submit" 
@@ -201,7 +263,7 @@ const handleLogin = (nameOrPhoene,pass) =>  {
           max-w-64
           py-2
           text-[1.1rem]
-         text-white
+          text-white
           bg-[linear-gradient(135deg,#000000,#232526,#414345,#000000)]
           cursor-pointer
           rounded-lg
@@ -213,6 +275,149 @@ const handleLogin = (nameOrPhoene,pass) =>  {
           />
 
         </form>
+
+        :
+
+        <form 
+        onSubmit={e => e.preventDefault()}
+        dir='rtl' 
+        action=""
+        className="
+        relative
+        z-10
+        w-full
+        min-h-80
+        flex
+        flex-col
+        items-center
+        justify-center
+        gap-7
+        px-6
+        py-8
+        sm:px-8
+        rounded-lg
+        bg-[rgba(0,114,244,0.05)]
+        backdrop-blur-xl
+        select-none
+        border
+        border-white/20
+        "
+        >
+
+          {
+            getCode === ""
+            ?
+
+            <div
+            className='
+            flex
+            flex-col
+            justify-center
+            items-center
+            gap-8
+            '
+            >
+              <input 
+              dir='rtl'
+              value={phone}
+              onChange={e => setPhone(e.target.value)}
+              placeholder='شماره موبایل'
+              type="tel" 
+              className="
+              w-full
+              max-w-64
+              bg-white
+              text-[1.1rem]
+              text-black
+              outline-none
+              py-2
+              px-4
+              border
+              border-gray-300
+              rounded-lg
+              focus:border-[#0C2965]
+              transition-colors
+              duration-200
+              "
+              />
+
+              <input 
+              type="submit" 
+              value={`دریافت کد`}
+              onClick={confrimPhone}
+              className='
+              w-full
+              max-w-64
+              py-2
+              text-[1.1rem]
+              text-white
+              bg-[linear-gradient(135deg,#000000,#232526,#414345,#000000)]
+              cursor-pointer
+              rounded-lg
+              transition-all
+              duration-200
+              hover:scale-[1.02]
+              active:scale-[0.98]
+              '
+              />
+            </div>
+
+            :
+
+            <div
+            className='
+            flex
+            flex-col
+            justify-center
+            items-center
+            gap-8
+            '
+            >
+              <input 
+              type="text" 
+              className="
+              w-full
+              max-w-64
+              bg-white
+              text-[1.1rem]
+              text-black
+              outline-none
+              py-2
+              px-4
+              border
+              border-gray-300
+              rounded-lg
+              focus:border-[#0C2965]
+              transition-colors
+              duration-200
+              "
+              />
+
+              <input 
+              type="submit" 
+              value={`تایید کد`}
+              onClick={e => e.preventDefault()}
+              className='
+              w-full
+              max-w-64
+              py-2
+              text-[1.1rem]
+              text-white
+              bg-[linear-gradient(135deg,#000000,#232526,#414345,#000000)]
+              cursor-pointer
+              rounded-lg
+              transition-all
+              duration-200
+              hover:scale-[1.02]
+              active:scale-[0.98]
+              '
+              />
+            </div>
+          }
+
+        </form>
+        }
+
 
       </div>
 

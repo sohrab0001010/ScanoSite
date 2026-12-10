@@ -1,7 +1,7 @@
 <?php
 
 
-header("Content-Type: application/json; charset=UTF-8");
+header("Content-Type: appliction/json; charset=UTF-8");
 header("Access-Control-Allow-Origin: http://localhost:5173");
 header("Access-Control-Allow-Methods: OPTIONS,POST");
 header("Access-Control-Allow-Headers: Content-Type");
@@ -12,12 +12,11 @@ if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
     exit;
 }
 
-
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     http_response_code(405);
     echo json_encode([
         "success" => false,
-        "message" => "method not allowed"
+        "messaga" => "method not allowed"
     ]);
     exit;
 }
@@ -25,13 +24,14 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 
 $data = json_decode(file_get_contents('php://input'),true);
 
+
 $phone = trim(
-    is_array($data) && is_string($data["phone"] ?? null)
-    ?$data["phone"]
-    :""
+    is_array($data) && is_string($data['phone'] ?? null)
+    ? $data["phone"]
+    : ""
 );
 
-if (!preg_match("/^09\d{9}$/",$phone)) {
+if (!preg_match('/^09\d{9}$/',$phone)) {
     http_response_code(409);
     echo json_encode([
         "success" => false,
@@ -42,6 +42,7 @@ if (!preg_match("/^09\d{9}$/",$phone)) {
 
 require_once "../../config/database.php";
 
+
 try {
 
     $stmt = $pdo->prepare(
@@ -50,7 +51,7 @@ try {
          WHERE phone = :phone
          LIMIT 1"
     );
-
+    
     $stmt->execute([
         "phone" => $phone
     ]);
@@ -66,21 +67,11 @@ try {
         exit;
     }
 
-    $code = random_int(10000,99999);
+    $code = random_int(1000,9999);
 
-    echo json_encode([
-        "success" => true,
-        "message" => "Verification code generated",
-        "code" => $code
-    ],JSON_UNESCAPED_UNICODE);
- 
-} catch (PDOException $error) {
-    error_log($error->getMessage());
+    $codeHash = password_hash((string)$code,PASSWORD_DEFAULT);
 
-    http_response_code(500);
+    $expiresAt = gmdate('Y-m-d H:i:s', time() + 120);
 
-    echo json_encode([
-        "success" => false,
-        "message" => "OoOoPSsSs error connection"
-    ]);
+
 }

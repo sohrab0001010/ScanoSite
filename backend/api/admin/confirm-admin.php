@@ -51,15 +51,17 @@ try {
          WHERE phone = :phone
          LIMIT 1"
     );
-    
+
     $stmt->execute([
         "phone" => $phone
     ]);
 
     $user = $stmt->fetch();
 
+
     if (!$user || $user["role"] !== "ADMIN") {
-        http_response_code(403);
+        http_response_code(500);
+
         echo json_encode([
             "success" => false,
             "message" => "Access denied"
@@ -71,7 +73,42 @@ try {
 
     $codeHash = password_hash((string)$code,PASSWORD_DEFAULT);
 
-    $expiresAt = gmdate('Y-m-d H:i:s', time() + 120);
+    $expiresAt = gmdate('Y-m-d H:i:s',time() + 120);
 
+    $deleteStmt = $pdo->prepare(
+        "DELETE FROM admin_verification_code
+         WHERE user_id = :user_id"
+    );
 
+    $deleteStmt->execute([
+        "user_id" => $user["id"]
+    ]);
+
+    $inserStmt = $pdo->prepare(
+        "INSERT INTO admin_verification_code
+         (user_id,code_hash,expires_at)
+         VALUES (:user_id,:code_hash,:expires_at)"
+    );
+
+    $inserStmt->execute([
+        "user_id" => $user["id"],
+        "code_hash" => $codeHash,
+        "expires_at" => $expiresAt
+    ]);
+
+    echo json_encode([
+        "success" => true,
+        "message" => "varifiction code generated successfully",
+        "code" => $code
+    ],JSON_UNESCAPED_UNICODE);
+
+} catch (PDOException $error) {
+    error_log($error->getMessage());
+
+    http_response_code(500);
+
+    echo json_encode([
+        "success" => false,
+        "message" => "OoOoPSsSs error connection"
+    ]);
 }

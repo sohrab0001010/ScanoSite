@@ -1,10 +1,14 @@
-import React, { useRef, useState } from 'react'
-import dataUsers from '../../../shared/data/dataUsers'
+import React, { useRef, useState } from 'react';
+import dataUsers from '../../../shared/data/dataUsers';
+import { IoIosArrowRoundBack } from "react-icons/io";
+import { useNavigate } from 'react-router';
 
 
 
 
 const AdminLogin = () => {
+
+  const navigate = useNavigate();
   
   const [username,setUsername] = useState("");
   const [password,setPassword] = useState("");
@@ -70,6 +74,12 @@ const confrimPhone = async () => {
       return
     }
 
+    if (forget === "forgetUsername") {
+      navigate("/admin/changeUsername")
+
+    } else if (forget === "forgetPassword") {
+      navigate("/admin/changePssword")
+    }
     console.log("کد تایید را وارد کنید")
 
   } catch (error) {
@@ -303,6 +313,18 @@ const confrimPhone = async () => {
         border-white/20
         "
         >
+
+          <IoIosArrowRoundBack
+          onClick={() => setForget("")}
+          className="
+          text-gray-600
+          absolute
+          left-3
+          top-3
+          text-2xl
+          cursor-pointer
+          "
+          />
 
           {
             getCode === ""

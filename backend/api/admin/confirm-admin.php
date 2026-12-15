@@ -62,7 +62,9 @@ try {
 
     $user = $stmt->fetch();
 
-    if (!$user || $user["role"] !== "ADMIN") {
+    $allowedRoles = ["ADMIN","SUPER_ADMIN","BOSS"];
+
+    if (!$user || !in_array($user["role"],$allowedRoles,true)) {
         http_response_code(403);
 
         echo json_encode([
@@ -74,7 +76,7 @@ try {
 
     $code = random_int(1000,9999);
 
-    $passwordHash = password_hash((string)$code,PASSWORD_DEFAULT);
+    $codeHash = password_hash((string)$code,PASSWORD_DEFAULT);
 
     $expiresAt = gmdate("Y-m-d H:i:s",time() + 120);
 
@@ -88,7 +90,31 @@ try {
     ]);
 
     $insertStmt = $pdo->prepare(
-        'INSERT INTO '
-    )
+        'INSERT INTO admin_verification_codes
+         (user_id,code_hash,expires_at)
+         VALUES (:user_id,:code_hash,:expires_at)'
+    );
 
+    $insertStmt->execute([
+        "user_id" => $user["id"],
+        "code_hash" => $codeHash,
+        "expires_at" => $expiresAt
+    ]);
+
+    echo json_encode([
+        "success" => true,
+        "message" => "verification code generated",
+        "code" => $code
+    ],JSON_UNESCAPED_UNICODE);
+    exit;
+
+} catch (PDOException $error) {
+    error_log($error->getMessage());
+
+    http_response_code(500);
+
+    echo json_encode([
+        "success" => false,
+        "message" => "OOPS ERROR CONNECTION"
+    ]);
 }

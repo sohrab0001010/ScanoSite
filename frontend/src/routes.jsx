@@ -22,6 +22,8 @@ import Users from './features/admin/pages/Users'
 import Courses from './features/admin/pages/Courses'
 import Books from './features/admin/pages/Books'
 import Transactions from './features/admin/pages/Transactions'
+import ChangPsswordAdmin from './features/admin/pages/ChangPsswordAdmin'
+import ChangeUsernameAdmin from './features/admin/pages/ChangeUsernameAdmin'
 
 const router = createBrowserRouter([
     {
@@ -94,6 +96,14 @@ const router = createBrowserRouter([
     {
         path: "/admin/login",
         element: <AdminLogin/>
+    },
+    {
+        path: "/admin/changePssword",
+        element: <ChangPsswordAdmin/>
+    },
+    {
+        path: "/admin/changeUsername",
+        element: <ChangeUsernameAdmin/>
     },
 
     {

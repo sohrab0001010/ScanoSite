@@ -70,7 +70,7 @@ const confrimPhone = async () => {
     const data = await response.json();
 
     if (!response.ok) {
-      console.log("شما ادمین نیستید")
+      console.log("شما ادمین نیستید",data.message)
       return
     }
 

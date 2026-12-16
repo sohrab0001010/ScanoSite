@@ -1,40 +1,89 @@
 
 import React, { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router';
 
 const ChangPsswordAdmin = () => {
 
-  const [password, setPassword] = useState("");
-  const [confirmPass, SetConfrimPass] = useState("");
-  const [code, setCode] = useState("");
+  const location = useLocation();
+  const phone = location.phone
 
-  const passRef = useRef(null);
+  const [confirmPass, SetConfrimPass] = useState("");
+  const [password, setPassword] = useState("");
+  const [timeLeft,setTimeLeft] = useState(120);
+  const [code, setCode] = useState(""); 
+
   const confirmRef = useRef(null);
+  const passRef = useRef(null);
   const codeRef = useRef(null);
+
+  const formatTime = second => {
+    const minutes = Math.floor(second / 60);
+    const rimainingSeconds = second % 60;
+
+    return `${String(minutes).padStart(2,"0")}:${String(rimainingSeconds).padStart(2,"0")}`
+  }
+
+  
+  const handleChange = () => {
+    
+    if (!password || !confirmPass || !code) {
+      alert("please fill in all the fields");
+      
+    } else if (password.length < 8) {
+      alert("the password must be at least 8 characters long");
+      
+    } else if (password !== confirmPass) {
+      alert("the password and the password confirmation do not match");
+      
+    } else if (password.trim() !== password) {
+      alert("the password must not contain spaces");
+      
+    } else {
+      console.log("go to the next operation");
+    }
+    
+  };
+
+  const handleResend = async () => {
+    
+    try {
+
+      const response = await fetch(
+        "http://localhost:8000/api/admin/confirm-admin.php",
+        {
+          method: "POST",
+          headers: {"Content-Type" : "application/json"},
+          body: JSON.stringify({phone})
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        console.log(data.message)
+        return
+      }
+
+    }
+    
+    setTimeLeft(120);
+  }
+
 
   // Focus the first input when the page loads
   useEffect(() => {
     passRef.current?.focus();
   }, []);
 
-  const handleChange = () => {
+  useEffect(() => {
+    if (timeLeft <= 0) return;
 
-    if (!password || !confirmPass || !code) {
-      alert("please fill in all the fields");
+    const timer = setInterval(() => {
+      setTimeLeft(prev => prev - 1)
+    },1000);
 
-    } else if (password.length < 8) {
-      alert("the password must be at least 8 characters long");
-
-    } else if (password !== confirmPass) {
-      alert("the password and the password confirmation do not match");
-
-    } else if (password.trim() !== password) {
-      alert("the password must not contain spaces");
-
-    } else {
-      console.log("go to the next operation");
-    }
-
-  };
+    return () => clearInterval(timer)
+  },[timeLeft])
 
   return (
     <div
@@ -91,11 +140,18 @@ const ChangPsswordAdmin = () => {
           '
           >
             <span>کد را دریافت نکردید؟ </span>
-            <span
-            className='
-            cursor-pointer
-            '
-            >دریافت مجدد</span>
+            {
+              timeLeft == 0
+              ?
+              <span
+              className='
+              cursor-pointer
+              '
+              onClick={handleResend}
+              >ارسال مجدد</span>
+              :
+              <span>{formatTime(timeLeft)}</span>
+            }
           </div>
 
           {/* New Password */}

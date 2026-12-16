@@ -12,7 +12,6 @@ const AdminLogin = () => {
   
   const [username,setUsername] = useState("");
   const [password,setPassword] = useState("");
-  const [getCode,setGetCode] = useState("");
   const [forget,setForget] = useState("");
   const [phone,setPhone] = useState("");
   
@@ -75,10 +74,18 @@ const confrimPhone = async () => {
     }
 
     if (forget === "forgetUsername") {
-      navigate("/admin/changeUsername")
+      navigate("/admin/changeUsername",{
+        state: {
+          phone: phone
+        }
+      })
 
     } else if (forget === "forgetPassword") {
-      navigate("/admin/changePssword")
+      navigate("/admin/changePssword",{
+        state: {
+          phone: phone
+        }
+      })
     }
     console.log("کد تایید را وارد کنید")
 
@@ -325,11 +332,6 @@ const confrimPhone = async () => {
           cursor-pointer
           "
           />
-
-          {
-            getCode === ""
-            ?
-
             <div
             className='
             flex
@@ -384,58 +386,6 @@ const confrimPhone = async () => {
               />
             </div>
 
-            :
-
-            <div
-            className='
-            flex
-            flex-col
-            justify-center
-            items-center
-            gap-8
-            '
-            >
-              <input 
-              type="text" 
-              className="
-              w-full
-              max-w-64
-              bg-white
-              text-[1.1rem]
-              text-black
-              outline-none
-              py-2
-              px-4
-              border
-              border-gray-300
-              rounded-lg
-              focus:border-[#0C2965]
-              transition-colors
-              duration-200
-              "
-              />
-
-              <input 
-              type="submit" 
-              value={`تایید کد`}
-              onClick={e => e.preventDefault()}
-              className='
-              w-full
-              max-w-64
-              py-2
-              text-[1.1rem]
-              text-white
-              bg-[linear-gradient(135deg,#000000,#232526,#414345,#000000)]
-              cursor-pointer
-              rounded-lg
-              transition-all
-              duration-200
-              hover:scale-[1.02]
-              active:scale-[0.98]
-              '
-              />
-            </div>
-          }
 
         </form>
         }

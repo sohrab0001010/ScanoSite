@@ -85,6 +85,19 @@ const ChangPsswordAdmin = () => {
           "
         >
 
+          <div
+          className='
+          font-medium
+          '
+          >
+            <span>کد را دریافت نکردید؟ </span>
+            <span
+            className='
+            cursor-pointer
+            '
+            >دریافت مجدد</span>
+          </div>
+
           {/* New Password */}
           <input
             onKeyDown={e => {

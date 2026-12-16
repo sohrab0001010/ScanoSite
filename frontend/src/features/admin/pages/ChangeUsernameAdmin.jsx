@@ -107,6 +107,28 @@ const ChangeUsernameAdmin = () => {
           />
 
           <input 
+          type="text" 
+          placeholder='وارد کردن کد'
+          className="
+          w-full
+          max-w-64
+          bg-white
+          text-[1.1rem]
+          text-black
+          outline-none
+          py-2
+          px-4
+          border
+          border-gray-300
+          rounded-lg
+          focus:border-[#0C2965]
+          transition-colors
+          duration-200
+          placeholder:text-gray-400
+          "
+          />
+
+          <input 
           type="submit" 
           value={"تغییر"}
           className="

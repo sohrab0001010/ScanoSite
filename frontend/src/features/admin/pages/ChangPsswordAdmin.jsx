@@ -5,7 +5,7 @@ import { useLocation } from 'react-router';
 const ChangPsswordAdmin = () => {
 
   const location = useLocation();
-  const phone = location.phone
+  const phone = location.state?.phone
 
   const [confirmPass, SetConfrimPass] = useState("");
   const [password, setPassword] = useState("");
@@ -64,6 +64,8 @@ const ChangPsswordAdmin = () => {
         return
       }
 
+    } catch (error) {
+      console.log("خطا در ارتباط با سرور : ",error)
     }
     
     setTimeLeft(120);

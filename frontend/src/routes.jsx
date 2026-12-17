@@ -24,6 +24,7 @@ import Books from './features/admin/pages/Books'
 import Transactions from './features/admin/pages/Transactions'
 import ChangPsswordAdmin from './features/admin/pages/ChangPsswordAdmin'
 import ChangeUsernameAdmin from './features/admin/pages/ChangeUsernameAdmin'
+import RecivingCode from './features/admin/pages/RecivingCode'
 
 const router = createBrowserRouter([
     {
@@ -104,6 +105,10 @@ const router = createBrowserRouter([
     {
         path: "/admin/changeUsername",
         element: <ChangeUsernameAdmin/>
+    },
+    {
+        path: "/recive-code",
+        element: <RecivingCode/>
     },
 
     {

@@ -91,13 +91,14 @@ try {
 
     $insertStmt = $pdo->prepare(
         'INSERT INTO admin_verification_codes
-         (user_id,code_hash,expires_at)
-         VALUES (:user_id,:code_hash,:expires_at)'
+         (user_id,code_hash,dev_code,expires_at)
+         VALUES (:user_id,:code_hash,:dev_code,:expires_at)'
     );
 
     $insertStmt->execute([
         "user_id" => $user["id"],
         "code_hash" => $codeHash,
+        "dev_code" => (string)$code,
         "expires_at" => $expiresAt
     ]);
 

@@ -49,7 +49,7 @@ $phone = trim(
 
 
 if (!preg_match("/^09\d{9}$/",$phone)) {
-    http_response_code(405);
+    http_response_code(400);
     echo json_encode([
         "success" => false,
         "message" => "data is not valid"
@@ -57,4 +57,60 @@ if (!preg_match("/^09\d{9}$/",$phone)) {
     exit;
 }
 
+if (strlen($password) < 8) {
+    http_response_code(400);
 
+    echo json_encode([
+        "success" => false,
+        "message" => "the password must be at least 8 characters long"
+    ]);
+    exit;
+}
+
+if (preg_match("/\s/",$password)) {
+    http_response_code(400);
+    echo json_encode([
+        "success" => false,
+        "message" => "password must not contain whitespace"
+    ]);
+    exit;
+}
+
+if ($password !== $confirmPass) {
+    http_response_code(400);
+    echo json_encode([
+        "success" => false,
+        "message" => "passwords do not match"
+    ]);
+    exit;
+}
+
+
+require_once "../../config/database.php";
+
+
+try {
+
+    $stmt = $pdo->prepare(
+        "SELECT
+        admin_verification_codes.id,
+        admin_verification_codes.code_hash
+        FROM users
+        INNER JOIN admin_verification_codes
+        ON users.id = admin_verification_codes.user_id
+        WHERE users.phone = :phone
+        AND admin_verification_codes.expires_at > UTC_TIMESTUMP
+        ORDER BY admin_verification_codes.created_at DESC
+        LIMIT 1
+        "
+    );
+
+    $stmt->execute([
+        "phone" => $phone
+    ]);
+
+    $verification = $stmt->fetch();
+
+    
+
+}

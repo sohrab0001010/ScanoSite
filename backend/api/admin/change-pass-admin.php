@@ -2,8 +2,8 @@
 
 header("Content-Type: application/json; charset=UTF-8");
 header("Access-Control-Allow-Origin: http://localhost:5173");
-header("Access-Control-Allow-Headers: OPTIONS,POST");
-header("Access-Control-Allow-Methods: Content-Type");
+header("Access-Control-Allow-Methods: OPTIONS,POST");
+header("Access-Control-Allow-Headers: Content-Type");
 
 
 if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
@@ -23,7 +23,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 }
 
 
-$data = json_encode(file_get_contents("php://input"),true);
+$data = json_decode(file_get_contents("php://input"),true);
 
 $phone = trim(
     is_array($data) && is_string($data["phone"] ?? null)
@@ -90,6 +90,17 @@ if ($password !== $confirmPass) {
     exit;
 }
 
+if (!preg_match("/^[0-9]{4}$/", $code)) {
+    http_response_code(400);
+
+    echo json_encode([
+        "success" => false,
+        "message" => "invalid code format"
+    ]);
+
+    exit;
+}
+
 
 require_once "../../config/database.php";
 
@@ -100,18 +111,18 @@ try {
 
     $stmt = $pdo->prepare(
         "SELECT
-         users.id AS suer_id,
+         users.id AS user_id,
          admin_verification_codes.id AS verification_id,
          admin_verification_codes.code_hash
          FROM users
          INNER JOIN admin_verification_codes
          ON users.id = admin_verification_codes.user_id  
          WHERE users.phone = :phone
-         AND users.role('BOSS','SUPER_ADMIN','ADMIN')
+         AND users.role IN ('BOSS', 'SUPER_ADMIN', 'ADMIN')
          AND admin_verification_codes.expires_at > UTC_TIMESTAMP()
          ORDER BY admin_verification_codes.created_at DESC
          LIMIT 1
-         FROM UPDATE"
+         FOR UPDATE"
     );
 
     $stmt->execute([
@@ -122,7 +133,7 @@ try {
 
     if (
         !$verification || 
-        password_verify($code,$verification["code_hash"])
+        !password_verify($code,$verification["code_hash"])
         )  {
             $pdo->rollBack();
             http_response_code(400);
@@ -158,6 +169,8 @@ try {
     $stmt->execute([
         "id" => $verification["verification_id"]
     ]);
+
+    $pdo->commit();
 
 
     echo json_encode([

@@ -1,93 +1,163 @@
-
 import React, { useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 
 const ChangPsswordAdmin = () => {
 
+  const navigate = useNavigate();
+
   const location = useLocation();
-  const phone = location.state?.phone
+  const phone = location.state?.phone;
 
   const [confirmPass, SetConfrimPass] = useState("");
   const [password, setPassword] = useState("");
-  const [timeLeft,setTimeLeft] = useState(120);
-  const [code, setCode] = useState(""); 
+  const [timeLeft, setTimeLeft] = useState(120);
+  const [code, setCode] = useState("");
 
   const confirmRef = useRef(null);
   const passRef = useRef(null);
   const codeRef = useRef(null);
 
-  const formatTime = second => {
+
+  // Format timer
+  const formatTime = (second) => {
     const minutes = Math.floor(second / 60);
-    const rimainingSeconds = second % 60;
+    const remainingSeconds = second % 60;
 
-    return `${String(minutes).padStart(2,"0")}:${String(rimainingSeconds).padStart(2,"0")}`
-  }
-
-  
-  const handleChange = () => {
-    
-    if (!password || !confirmPass || !code) {
-      alert("please fill in all the fields");
-      
-    } else if (password.length < 8) {
-      alert("the password must be at least 8 characters long");
-      
-    } else if (password !== confirmPass) {
-      alert("the password and the password confirmation do not match");
-      
-    } else if (password.trim() !== password) {
-      alert("the password must not contain spaces");
-      
-    } else {
-      console.log("go to the next operation");
-    }
-    
+    return `${String(minutes).padStart(2, "0")}:${String(remainingSeconds).padStart(2, "0")}`;
   };
 
+
+  // Change password
+  const handleChange = async () => {
+
+    if (!password || !confirmPass || !code) {
+
+      alert("please fill in all the fields");
+
+    } else if (password.length < 8) {
+
+      alert("the password must be at least 8 characters long");
+
+    } else if (/\s/.test(password)) {
+
+      alert("the password must not contain spaces");
+
+    } else if (password !== confirmPass) {
+
+      alert("the password and the password confirmation do not match");
+
+    } else {
+
+      try {
+
+        const response = await fetch(
+          "http://localhost:8000/api/admin/change-pass-admin.php",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              phone,
+              password,
+              confirmPass,
+              code
+            })
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+          console.log("Backend response:", data);
+
+          alert(data.debug || data.message);
+
+          return;
+        }
+
+        alert("password changed successfully");
+
+        navigate("/admin/login");
+
+      } catch (error) {
+
+        console.log("خطا در ارتباط با سرور:", error);
+
+      }
+    }
+  };
+
+
+  // Resend verification code
   const handleResend = async () => {
-    
+
     try {
 
       const response = await fetch(
         "http://localhost:8000/api/admin/confirm-admin.php",
         {
           method: "POST",
-          headers: {"Content-Type" : "application/json"},
-          body: JSON.stringify({phone})
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            phone
+          })
         }
       );
 
       const data = await response.json();
 
       if (!response.ok) {
-        console.log(data.message)
-        return
+
+        alert(data.message);
+        console.log("Backend error:", data.message);
+
+        return;
       }
 
+      // Reset code and timer after successful resend
+      setCode("");
+      setTimeLeft(120);
+
+      alert("verification code sent successfully");
+
     } catch (error) {
-      console.log("خطا در ارتباط با سرور : ",error)
+
+      console.log("خطا در ارتباط با سرور:", error);
+
     }
-    
-    setTimeLeft(120);
-  }
+  };
 
 
   // Focus the first input when the page loads
   useEffect(() => {
+
     passRef.current?.focus();
+
   }, []);
 
+
+  // Countdown timer
   useEffect(() => {
+
     if (timeLeft <= 0) return;
 
     const timer = setInterval(() => {
-      setTimeLeft(prev => prev - 1)
-    },1000);
 
-    return () => clearInterval(timer)
-  },[timeLeft])
+      setTimeLeft(prev => prev > 0 ? prev - 1 : 0);
+
+    }, 1000);
+
+    return () => clearInterval(timer);
+
+  }, [timeLeft]);
+
 
   return (
+
     <div
       className="
         relative min-h-screen overflow-hidden
@@ -96,9 +166,11 @@ const ChangPsswordAdmin = () => {
         bg-[linear-gradient(235deg,rgba(0,221,255,0.381),rgba(255,255,255),rgba(0,217,255,0.221))]
       "
     >
+
       <div className="relative w-full max-w-sm">
 
         {/* Circle 1 */}
+
         <div
           className="
             absolute -top-12 -left-10 sm:-left-14
@@ -109,6 +181,7 @@ const ChangPsswordAdmin = () => {
         />
 
         {/* Circle 2 */}
+
         <div
           className="
             absolute -bottom-12 -right-10 sm:-right-14
@@ -118,7 +191,9 @@ const ChangPsswordAdmin = () => {
           "
         />
 
+
         {/* Form */}
+
         <form
           dir="rtl"
           onSubmit={e => {
@@ -136,33 +211,46 @@ const ChangPsswordAdmin = () => {
           "
         >
 
-          <div
-          className='
-          font-medium
-          '
-          >
+          {/* Resend Code */}
+
+          <div className="font-medium">
+
             <span>کد را دریافت نکردید؟ </span>
+
             {
-              timeLeft == 0
-              ?
-              <span
-              className='
-              cursor-pointer
-              '
-              onClick={handleResend}
-              >ارسال مجدد</span>
-              :
-              <span>{formatTime(timeLeft)}</span>
+              timeLeft === 0
+
+                ?
+
+                <span
+                  className="cursor-pointer"
+                  onClick={handleResend}
+                >
+                  ارسال مجدد
+                </span>
+
+                :
+
+                <span>
+                  {formatTime(timeLeft)}
+                </span>
             }
+
           </div>
 
+
           {/* New Password */}
+
           <input
             onKeyDown={e => {
+
               if (e.key === "ArrowDown" || e.key === "Enter") {
+
                 e.preventDefault();
                 confirmRef.current?.focus();
+
               }
+
             }}
             value={password}
             ref={passRef}
@@ -178,18 +266,25 @@ const ChangPsswordAdmin = () => {
             "
           />
 
+
           {/* Confirm Password */}
+
           <input
             value={confirmPass}
             onKeyDown={e => {
+
               if (e.key === "ArrowUp") {
+
                 e.preventDefault();
                 passRef.current?.focus();
 
               } else if (e.key === "Enter" || e.key === "ArrowDown") {
+
                 e.preventDefault();
                 codeRef.current?.focus();
+
               }
+
             }}
             ref={confirmRef}
             onChange={e => SetConfrimPass(e.target.value)}
@@ -204,24 +299,31 @@ const ChangPsswordAdmin = () => {
             "
           />
 
+
           {/* Verification Code */}
+
           <input
             onKeyDown={e => {
+
               if (e.key === "ArrowUp") {
+
                 e.preventDefault();
                 confirmRef.current?.focus();
 
               } else if (e.key === "Enter") {
+
                 e.preventDefault();
                 handleChange();
+
               }
+
             }}
             value={code}
             ref={codeRef}
             onChange={e => setCode(e.target.value)}
             type="text"
             inputMode="numeric"
-            maxLength={6}
+            maxLength={4}
             placeholder="کد تأیید"
             className="
               w-full max-w-64 bg-white
@@ -232,7 +334,9 @@ const ChangPsswordAdmin = () => {
             "
           />
 
+
           {/* Submit */}
+
           <input
             type="submit"
             value="تغییر"
@@ -247,9 +351,12 @@ const ChangPsswordAdmin = () => {
           />
 
         </form>
+
       </div>
+
     </div>
+
   )
 }
 
-export default ChangPsswordAdmin
+export default ChangPsswordAdmin;

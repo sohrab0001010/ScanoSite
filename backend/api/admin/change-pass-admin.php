@@ -1,18 +1,17 @@
-
 <?php
 
 header("Content-Type: application/json; charset=UTF-8");
 header("Access-Control-Allow-Origin: http://localhost:5173");
-header("Access-Control-Allow-Methods: OPTIONS, POST");
-header("Access-Control-Allow-Headers: Content-Type");
+header("Access-Control-Allow-Headers: OPTIONS,POST");
+header("Access-Control-Allow-Methods: Content-Type");
 
-// Handle OPTIONS request
+
 if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
     http_response_code(204);
     exit;
 }
 
-// Check request method
+
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     http_response_code(405);
 
@@ -20,27 +19,11 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
         "success" => false,
         "message" => "method not allowed"
     ]);
-
     exit;
 }
 
-// Receive JSON data
-$data = json_decode(file_get_contents("php://input"), true);
 
-// Extract values
-$password = (
-    is_array($data) && is_string($data["password"] ?? null)
-) ? $data["password"] : "";
-
-$confirmPass = (
-    is_array($data) && is_string($data["confirmPass"] ?? null)
-) ? $data["confirmPass"] : "";
-
-$code = trim(
-    is_array($data) && is_string($data["code"] ?? null)
-    ? $data["code"]
-    : ""
-);
+$data = json_encode(file_get_contents("php://input"),true);
 
 $phone = trim(
     is_array($data) && is_string($data["phone"] ?? null)
@@ -48,146 +31,125 @@ $phone = trim(
     : ""
 );
 
+$password = trim(
+    is_array($data) && is_string($data["password"] ?? null)
+    ? $data["password"]
+    : ""
+);
 
-// Validate phone
-if (!preg_match("/^09\d{9}$/", $phone)) {
+
+$confirmPass = trim(
+    is_array($data) && is_string($data["confirmPass"] ?? null)
+    ? $data["confirmPass"]
+    : ""
+);
+
+$code = trim(
+    is_array($data) && is_string($data["code"] ?? null)
+    ? $data["code"]
+    : ""
+);
+
+
+if (!preg_match('/^09\d{09}$/',$phone)) {
     http_response_code(400);
 
     echo json_encode([
         "success" => false,
-        "message" => "invalid phone number"
+        "message" => "phone number invalid"
     ]);
-
     exit;
 }
 
+if (strlen($password) < 8  ) {
+    http_response_code(400);
+    echo json_encode([
+        "suceess" => false,
+        "message" => "password must be at least 8 character long"
+    ]);
+    exit;
+}
 
-// Validate code format
-if (!preg_match("/^\d{4}$/", $code)) {
+if (preg_match("/\s/",$password)) {
     http_response_code(400);
 
     echo json_encode([
         "success" => false,
-        "message" => "invalid code format"
+        "message" => "password must not contain witespace"
     ]);
-
     exit;
 }
 
-
-// Validate password length
-if (strlen($password) < 8) {
-    http_response_code(400);
-
-    echo json_encode([
-        "success" => false,
-        "message" => "password must be at least 8 characters long"
-    ]);
-
-    exit;
-}
-
-
-// Check password whitespace
-if (preg_match("/\s/", $password)) {
-    http_response_code(400);
-
-    echo json_encode([
-        "success" => false,
-        "message" => "password must not contain whitespace"
-    ]);
-
-    exit;
-}
-
-
-// Check password confirmation
 if ($password !== $confirmPass) {
     http_response_code(400);
 
     echo json_encode([
         "success" => false,
-        "message" => "passwords do not match"
+        "message" => "password and password confirmation do not match"
     ]);
-
     exit;
 }
 
 
-// Connect database
 require_once "../../config/database.php";
 
 
 try {
 
-    // Start transaction
     $pdo->beginTransaction();
 
-
-    // Find user and lock verification record
     $stmt = $pdo->prepare(
         "SELECT
-            users.id AS user_id,
-            admin_verification_codes.id AS verification_id,
-            admin_verification_codes.code_hash
-        FROM users
-        INNER JOIN admin_verification_codes
-            ON users.id = admin_verification_codes.user_id
-        WHERE users.phone = :phone
-        AND users.role IN ('BOSS', 'SUPER_ADMIN', 'ADMIN')
-        AND admin_verification_codes.expires_at > UTC_TIMESTAMP()
-        ORDER BY admin_verification_codes.created_at DESC
-        LIMIT 1
-        FOR UPDATE"
+         users.id AS suer_id,
+         admin_verification_codes.id AS verification_id,
+         admin_verification_codes.code_hash
+         FROM users
+         INNER JOIN admin_verification_codes
+         ON users.id = admin_verification_codes.user_id  
+         WHERE users.phone = :phone
+         AND users.role('BOSS','SUPER_ADMIN','ADMIN')
+         AND admin_verification_codes.expires_at > UTC_TIMESTAMP()
+         ORDER BY admin_verification_codes.created_at DESC
+         LIMIT 1
+         FROM UPDATE"
     );
 
     $stmt->execute([
         "phone" => $phone
     ]);
 
-    $verification = $stmt->fetch();
+    $verification = $stmt->fetch(PDO::FETCH_ASSOC);
 
-
-    // Verify code
     if (
-        !$verification ||
-        !password_verify($code, $verification["code_hash"])
-    ) {
+        !$verification || 
+        password_verify($code,$verification["code_hash"])
+        )  {
+            $pdo->rollBack();
+            http_response_code(400);
 
-        $pdo->rollBack();
+            echo json_encode([
+                "success" => false,
+                "message" => "verification code is incorrect or expired"
+            ]);
+            exit;
+        }
 
-        http_response_code(400);
-
-        echo json_encode([
-            "success" => false,
-            "message" => "invalid or expired code"
-        ]);
-
-        exit;
-    }
-
-
-    // Hash new password
     $newPasswordHash = password_hash(
         $password,
         PASSWORD_DEFAULT
-    );
+        );
 
-
-    // Update user password
     $stmt = $pdo->prepare(
         "UPDATE users
-         SET password = :password
+         SET password_hash = :password
          WHERE id = :user_id"
     );
 
     $stmt->execute([
-        "password" => $newPasswordHash,
-        "user_id" => $verification["user_id"]
+        "user_id" => $verification["user_id"],
+        "password" => $newPasswordHash
     ]);
 
-
-    // Delete used verification code
     $stmt = $pdo->prepare(
         "DELETE FROM admin_verification_codes
          WHERE id = :id"
@@ -198,32 +160,19 @@ try {
     ]);
 
 
-    // Save changes
-    $pdo->commit();
-
-
     echo json_encode([
         "success" => true,
         "message" => "password changed successfully"
-    ], JSON_UNESCAPED_UNICODE);
-
+    ]);
     exit;
 
-
 } catch (PDOException $error) {
-
-    if ($pdo->inTransaction()) {
-        $pdo->rollBack();
-    }
-
     error_log($error->getMessage());
 
     http_response_code(500);
 
     echo json_encode([
         "success" => false,
-        "message" => "internal server error"
-    ], JSON_UNESCAPED_UNICODE);
-
-    exit;
+        "message" => "oopps errro connection"
+    ]);
 }

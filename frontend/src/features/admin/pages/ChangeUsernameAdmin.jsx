@@ -1,6 +1,73 @@
-import React from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router';
 
 const ChangeUsernameAdmin = () => {
+
+  const location = useLocation();
+  const phone = location.state?.phone;
+
+  const usernameRef = useRef(null);
+  const codeRef = useRef(null);
+
+  const [timeCode,setTimeCode] = useState(120);
+  const [username,setUsername] = useState("");
+  const [code,setCode] = useState("");
+
+
+  const formatTime = period => {
+    const minutes = Math.floor(period/60);
+    const seconds = period % 60;
+
+    return `${String(minutes).padStart(2,"0")}:${String(seconds).padStart(2,"0")}`
+  }
+
+  const handleResend = async () => {
+
+    try {
+
+      const response = await fetch(
+        "http://localhost:8000/api/admin/confirm-admin.php",
+        {
+          method: "POST",
+          headers: {"Content-Type" : "aplication/json"},
+          body: JSON.stringify({phone:phone})
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.message)
+        return
+      }
+
+
+      setTimeCode(120)
+
+    } catch (error) {
+      alert(error);
+      console.log(error)
+    }
+
+  }
+
+  const handleChange = async () => {
+
+  }
+
+
+  useEffect(() => {
+
+    if (timeCode <= 0) return;
+
+    const timer = setInterval(() => {
+      setTimeCode(prev => prev - 1)
+    },1000);
+
+    return () => clearInterval(timer)
+
+  },[timeCode])
+
   return (
     <div
     className="
@@ -82,9 +149,36 @@ const ChangeUsernameAdmin = () => {
           "
         >
 
-          
+          <div
+          className='
+          font-medium
+          '
+          >
+            <span>کد را دریافت نکردید؟</span>
+            {
+              timeCode > 0
+              ?
+              <span>{formatTime(timeCode)}</span>
+              :
+              <span
+              onClick={handleResend}
+              className='
+              cursor-pointer
+              '
+              >ارسال مجدد</span>
+            }
+          </div>
 
           <input 
+          ref={usernameRef}
+          value={username}
+          onKeyDown={e => {
+            if (e.key === "Enter" || e.key === "ArrowDown") {
+              e.preventDefault();
+              codeRef.current?.focus();
+            }
+          }}
+          onChange={e => setUsername(e.target.value)}
           type="text" 
           placeholder='تغییر نام کاربری'
           className="
@@ -106,7 +200,19 @@ const ChangeUsernameAdmin = () => {
           "
           />
 
-          <input 
+          <input
+          ref={codeRef}
+          value={code}
+          onChange={e => setCode(e.target.value)}
+          onKeyDown={e => {
+            if (e.key === "ArrowUp") {
+              usernameRef.current?.focus()
+
+            } else if (e.key === "Enter") {
+              e.preventDefault()
+              handleChange()
+            }
+          }}
           type="text" 
           placeholder='وارد کردن کد'
           className="
@@ -131,6 +237,7 @@ const ChangeUsernameAdmin = () => {
           <input 
           type="submit" 
           value={"تغییر"}
+          onClick={handleChange}
           className="
           w-full
           max-w-64

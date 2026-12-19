@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 
 const ChangeUsernameAdmin = () => {
+
+  const navigate = useNavigate();
 
   const location = useLocation();
   const phone = location.state?.phone;
@@ -53,6 +55,36 @@ const ChangeUsernameAdmin = () => {
 
   const handleChange = async () => {
 
+    try {
+
+      const response = await fetch(
+        "http://localhost:8000/api/admin/change-uname-admin.php",
+        {
+          method: "POST",
+          headers: {"Content-Type" : "application/json"},
+          body: JSON.stringify({
+            phone: phone,
+            username: username,
+            code: code
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.message);
+        console.log("message : ",data.message);
+        return
+      }
+
+      alert("username changed successfully")
+      navigate("/admin/login");
+
+    } catch (error) {
+      console.log(error);
+      alert(error);
+    }
   }
 
 

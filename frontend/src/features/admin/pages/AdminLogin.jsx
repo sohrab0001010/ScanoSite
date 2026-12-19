@@ -2,6 +2,8 @@ import React, { useRef, useState } from 'react';
 import dataUsers from '../../../shared/data/dataUsers';
 import { IoIosArrowRoundBack } from "react-icons/io";
 import { useNavigate } from 'react-router';
+import { IoIosEye } from "react-icons/io";
+import { IoIosEyeOff } from "react-icons/io";
 
 
 
@@ -10,6 +12,7 @@ const AdminLogin = () => {
 
   const navigate = useNavigate();
   
+  const [showPass,setShowPass] = useState(false)
   const [username,setUsername] = useState("");
   const [password,setPassword] = useState("");
   const [forget,setForget] = useState("");
@@ -228,32 +231,57 @@ const confrimPhone = async () => {
           onClick={() => setForget("forgetUsername")}
           >بازیابی نام کاربری</span>
 
-          <input 
-          ref={passwordRef}
-          value={password}
-          type="text" 
-          className="
-          w-full
-          max-w-64
-          bg-white
-          text-[1.1rem]
-          text-black
-          outline-none
-          py-2
-          px-4
-          border
-          border-gray-300
-          rounded-lg
-          focus:border-[#0C2965]
-          transition-colors
-          duration-200
-          "
-          placeholder='رمز عبور را وارد کنید'
-          onChange={e => setPassword(e.target.value)}
-          onKeyDown={e => {
-            if (e.keyCode === 38) focusUsername(e)
-          }}
-          />
+
+          <div className='relative w-full max-w-64'>
+
+            <input 
+            ref={passwordRef}
+            value={password}
+            type={showPass ? "text" : "password"} 
+            className="
+            w-full
+            max-w-64
+            bg-white
+            text-[1.1rem]
+            text-black
+            outline-none
+            py-2
+            px-4
+            border
+            border-gray-300
+            rounded-lg
+            focus:border-[#0C2965]
+            transition-colors
+            duration-200
+            "
+            placeholder='رمز عبور را وارد کنید'
+            onChange={e => setPassword(e.target.value)}
+            onKeyDown={e => {
+              if (e.keyCode === 38) focusUsername(e)
+            }}
+            />
+
+            <button
+              type="button"
+              onClick={() => setShowPass(prev => !prev)}
+              className="
+                absolute
+                left-3
+                top-1/2
+                -translate-y-1/2
+                text-xl
+                text-gray-500
+                cursor-pointer
+              "
+            >
+              {
+                showPass
+                  ? <IoIosEyeOff />
+                  : <IoIosEye />
+              }
+            </button>
+
+          </div>
 
           <span
           className='

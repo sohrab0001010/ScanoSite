@@ -139,7 +139,8 @@ try {
     echo json_encode([
         "success" => false,
         "message" => "username changed successfully"
-    ]);
+    ],JSON_UNESCAPED_UNICODE);
+    exit;
 
 } catch (PDOException $error) {
     error_log($error->getMessage());

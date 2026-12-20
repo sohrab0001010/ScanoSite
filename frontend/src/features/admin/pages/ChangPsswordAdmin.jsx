@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router';
+import { IoIosEyeOff } from "react-icons/io";
+import { IoIosEye } from "react-icons/io";
 
 const ChangPsswordAdmin = () => {
 
@@ -8,9 +10,11 @@ const ChangPsswordAdmin = () => {
   const location = useLocation();
   const phone = location.state?.phone;
 
+  const [showConfirmPass,setShowConfirmPass] = useState(false);
   const [confirmPass, SetConfrimPass] = useState("");
-  const [password, setPassword] = useState("");
+  const [showPass,setShowPass] = useState(false);
   const [timeLeft, setTimeLeft] = useState(120);
+  const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
 
   const confirmRef = useRef(null);
@@ -241,6 +245,14 @@ const ChangPsswordAdmin = () => {
 
           {/* New Password */}
 
+          <div
+          className='
+          relative
+          w-full
+          max-w-64
+          '
+          >
+
           <input
             onKeyDown={e => {
 
@@ -255,7 +267,7 @@ const ChangPsswordAdmin = () => {
             value={password}
             ref={passRef}
             onChange={e => setPassword(e.target.value)}
-            type="password"
+            type={showPass ? "text":"password"}
             placeholder="رمز عبور جدید"
             className="
               w-full max-w-64 bg-white
@@ -266,8 +278,38 @@ const ChangPsswordAdmin = () => {
             "
           />
 
+          <button
+          type='button'
+          onClick={() => setShowPass(prev => !prev)}
+          className='
+          absolute
+          left-3
+          top-1/2
+          -translate-y-1/2
+          text-xl
+          text-gray-500
+          cursor-pointer
+          '
+          >
+            {
+              showPass
+              ?<IoIosEye/>
+              :<IoIosEyeOff/> 
+            }
+          </button>
+
+          </div>
+
 
           {/* Confirm Password */}
+
+          <div
+          className='
+          relative
+          w-full
+          max-w-64
+          '
+          >
 
           <input
             value={confirmPass}
@@ -288,7 +330,7 @@ const ChangPsswordAdmin = () => {
             }}
             ref={confirmRef}
             onChange={e => SetConfrimPass(e.target.value)}
-            type="password"
+            type={showConfirmPass ? "text":"password"}
             placeholder="تایید رمز"
             className="
               w-full max-w-64 bg-white
@@ -298,6 +340,27 @@ const ChangPsswordAdmin = () => {
               placeholder:text-gray-400
             "
           />
+
+          <button
+          type='button'
+          onClick={() => setShowConfirmPass(prev => !prev)}
+          className='
+          absolute
+          left-3
+          top-1/2
+          -translate-y-1/2
+          text-xl
+          text-gray-500
+          cursor-pointer
+          '
+          >
+            {
+              showConfirmPass
+              ?<IoIosEye/>
+              :<IoIosEyeOff/> 
+            }
+          </button>
+          </div>
 
 
           {/* Verification Code */}

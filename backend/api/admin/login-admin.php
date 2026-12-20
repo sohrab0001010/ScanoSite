@@ -66,4 +66,61 @@ if (strlen($password) < 8) {
     exit;
 }
 
-if ()
+if (strlen($username) < 6) {
+    http_response_code(400);
+
+    echo json_encode([
+        "success" => false,
+        "message" => "the username must be at least 6 characters long"
+    ]);
+    exit;
+}
+
+
+require_once "../../config/database.php";
+
+
+try {
+
+    $stmt = $pdo->prepare(
+        "SELECT username,phone,password
+         FROM users
+         WHERE username = :username OR phone = :phone
+         AND password = :password
+         LIMIT 1"
+    );
+
+    $stmt->execute([
+        "username" => $username,
+        "password" => $password,
+        "phone" => $phone
+    ]);
+
+    $user = $stmt->fetch();
+
+    if (!$user) {
+        http_response_code(403);
+
+        echo json_encode([
+            "success" => false,
+            "message" => "the entered information is incorrect"
+        ]);
+        exit;
+    }
+
+    echo json_encode([
+        "success" => true,
+        "you have successfully logged in"
+    ],JSON_UNESCAPED_UNICODE);
+    exit;
+
+} catch (PDOException $error) {
+    error_log($error->getMessage());
+
+    http_response_code(500);
+
+    echo json_encode([
+        "success" => false,
+        "message" => "oopss error connection"
+    ]);
+}

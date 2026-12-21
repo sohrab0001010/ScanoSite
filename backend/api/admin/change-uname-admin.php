@@ -17,6 +17,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
         "success" => false,
         "message" => "method not allowed"
     ]);
+    exit;
 }
 
 $data = json_decode(file_get_contents("php://input"),true);
@@ -125,6 +126,18 @@ try {
         "user_id" => $verification["user_id"]
     ]);
 
+    $check = $pdo->prepare(
+    "SELECT id, username
+     FROM users
+     WHERE id = :user_id"
+    );
+
+    $check->execute([
+        "user_id" => $verification["user_id"]
+    ]);
+
+    $updatedUser = $check->fetch(PDO::FETCH_ASSOC);
+
     $stmt = $pdo->prepare(
         "DELETE FROM admin_verification_codes
         WHERE id = :id"
@@ -137,13 +150,25 @@ try {
     $pdo->commit();
 
     echo json_encode([
-        "success" => false,
-        "message" => "username changed successfully"
+        "success" => true,
+        "message" => "username changed successfully",
+        
+        "debug" => [
+        "received_username" => $username,
+        "user_id" => $verification["user_id"],
+        "database_username" => $updatedUser["username"] ?? null
+    ]
     ],JSON_UNESCAPED_UNICODE);
     exit;
 
 } catch (PDOException $error) {
+
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+
     error_log($error->getMessage());
+
 
     http_response_code(500);
 

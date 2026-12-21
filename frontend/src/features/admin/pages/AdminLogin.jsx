@@ -1,5 +1,4 @@
 import React, { useRef, useState } from 'react';
-import dataUsers from '../../../shared/data/dataUsers';
 import { IoIosArrowRoundBack } from "react-icons/io";
 import { useNavigate } from 'react-router';
 import { IoIosEyeOff } from "react-icons/io";
@@ -13,13 +12,13 @@ const AdminLogin = () => {
   const navigate = useNavigate();
   
   const [showPass,setShowPass] = useState(false)
-  const [username,setUsername] = useState("");
+  const [nameOrPhone,setNameOrPhone] = useState("");
   const [password,setPassword] = useState("");
   const [forget,setForget] = useState("");
   const [phone,setPhone] = useState("");
   
   const passwordRef = useRef(null);
-  const usernameRef = useRef(null);
+  const nameOrPhoneRef = useRef(null);
   
   
   const focusPassword = e => {
@@ -33,26 +32,44 @@ const AdminLogin = () => {
   }
   
   
-const handleLogin = (nameOrPhoene,pass) =>  {
+const handleLogin = async (e) =>  {
 
-    const admin = dataUsers.find(item => 
-    (item.username === nameOrPhoene || item.phone === username) &&
+    e.preventDefault();
 
-    item.password === pass &&
 
-    ["BOSS" && "SUPER_ADMIN" && "ADMIN"].includes(item.role)
-
-    )
-  
-    if (admin) {
-      console.log('sucess')
-  
-    } else if (!username || !password) {
+    if (!nameOrPhone || !password) {
       console.log("please fill all the fields")
+      return
+    } 
 
-    } else if (!admin) {
-      console.log("incorrect username or password")
+    try {
+
+      const response = await fetch(
+        "http://localhost:8000/api/admin/login-admin.php",
+        {
+          method: "POST",
+          headers: {"Content-Type" : "application/json"},
+          body: JSON.stringify({
+            identifier: nameOrPhone.trim(),
+            password: password
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        alert(data.message)
+        return
+      }
+
+      navigate("/admin")
+
+    } catch (error) {
+      console.log("Login error: ",error),
+      alert("error connection")
     }
+
 }
 
 
@@ -165,7 +182,7 @@ const confrimPhone = async () => {
         forget === "" 
         ?
         <form
-        onSubmit={e => e.preventDefault()}
+        onSubmit={handleLogin}
         dir='rtl' 
         action=""
         className="
@@ -190,8 +207,8 @@ const confrimPhone = async () => {
         "
         >
           <input
-          ref={usernameRef} 
-          value={username}
+          ref={nameOrPhoneRef} 
+          value={nameOrPhone}
           type="text" 
           className="
           w-full
@@ -212,7 +229,7 @@ const confrimPhone = async () => {
           "
           placeholder='نام کاربری/شماره موبایل'
           autoFocus
-          onChange={e => setUsername(e.target.value)}
+          onChange={e => setNameOrPhone(e.target.value)}
           onKeyDown={e => {
             if (e.keyCode === 13 || e.keyCode === 40)
               focusPassword(e);
@@ -298,11 +315,6 @@ const confrimPhone = async () => {
           <input 
           type="submit" 
           value={`ادامه و ورود`}
-          onClick={e => {
-            e.preventDefault();
-
-            handleLogin(username,password)
-          }}
           className='
           w-full
           max-w-64

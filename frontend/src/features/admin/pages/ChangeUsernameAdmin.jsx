@@ -31,7 +31,7 @@ const ChangeUsernameAdmin = () => {
         "http://localhost:8000/api/admin/confirm-admin.php",
         {
           method: "POST",
-          headers: {"Content-Type" : "aplication/json"},
+          headers: {"Content-Type" : "application/json"},
           body: JSON.stringify({phone:phone})
         },
       );
@@ -57,6 +57,9 @@ const ChangeUsernameAdmin = () => {
 
     try {
 
+      console.log("Username state:", username);
+
+
       const response = await fetch(
         "http://localhost:8000/api/admin/change-uname-admin.php",
         {
@@ -71,6 +74,7 @@ const ChangeUsernameAdmin = () => {
       );
 
       const data = await response.json();
+
 
       if (!response.ok) {
         alert(data.message);

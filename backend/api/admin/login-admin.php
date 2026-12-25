@@ -5,6 +5,17 @@ header("Content-Type: application/json; charset=UTF-8");
 header("Access-Control-Allow-Origin: http://localhost:5173");
 header("Access-Control-Allow-Methods: OPTIONS,POST");
 header("Access-Control-Allow-Headers: Content-Type");
+header("Access-Control-Allow-Credentials: true");
+
+session_set_cookie_params([
+    "lifetime" => 0,
+    "path" => "/",
+    "secure" => false,
+    "httponly" => true,
+    "samesite" => "Lax"
+]);
+
+session_start();
 
 if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
     http_response_code(204);
@@ -73,6 +84,14 @@ try {
         ], JSON_UNESCAPED_UNICODE);
         exit;
     }
+
+    session_regenerate_id(true);
+
+    $_SESSION["admin"] = [
+        "id" => (int) $user["id"],
+        "username" => $user["username"],
+        "role" => $user["role"]
+    ];
 
     echo json_encode([
         "success" => true,

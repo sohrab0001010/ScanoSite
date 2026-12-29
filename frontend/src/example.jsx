@@ -1,27 +1,98 @@
-<div
-        className='
-        flex
-        flex-col
-        gap-4
-        bg-[linear-gradient(135deg,#777777,#F7F7F7,#B0B0B0,#FFFFFF,#858585)]
-        px-8
-        py-6
-        rounded-lg
-        max-h-128
-        overflow-y-auto
-        [&::-webkit-scrollbar]:w-2
-        [&::-webkit-scrollbar-track]:bg-transparent
-        [&::-webkit-scrollbar-thumb]:rounded-full
-        [&::-webkit-scrollbar-thumb]:transition-all
-        [&::-webkit-scrollbar-thumb]:duration-200
-        [&::-webkit-scrollbar-thumb]:cursor-pointer
-       [&::-webkit-scrollbar-thumb]:bg-gray-100
-       [&::-webkit-scrollbar-thumb]:hover:bg-gray-200
-        '
-        >
+
+import React, { useEffect, useState } from "react";
+import { Navigate, Outlet } from "react-router";
+
+const AdminGuard = () => {
+
+  const [status, setStatus] = useState("checking");
+  const [admin, setAdmin] = useState(null);
+
+  useEffect(() => {
+
+    let active = true;
+
+    const checkAdmin = async () => {
+
+      try {
+
+        const response = await fetch(
+          "http://localhost:8000/api/admin/check-admin.php",
           {
-            selectedTransaction === "transactionSub"
-            ? <TransactionSub/>
-            : <TransactionBook/>
+            method: "GET",
+            credentials: "include"
           }
-        </div>
+        );
+
+        const data = await response.json();
+
+        if (!active) return;
+
+        if (response.status === 401 || response.status === 403) {
+          setStatus("unauthenticated");
+          return;
+        }
+
+        if (!response.ok || !data.success) {
+          setStatus("error");
+          return;
+        }
+
+        setAdmin(data.user);
+        setStatus("authenticated");
+
+      } catch (error) {
+
+        console.log("Admin authentication error:", error);
+
+        if (active) {
+          setStatus("error");
+        }
+
+      }
+
+    };
+
+    checkAdmin();
+
+    return () => {
+      active = false;
+    };
+
+  }, []);
+
+  if (status === "checking") {
+    return (
+      <div className="
+      min-h-screen 
+      flex 
+      items-center 
+      justify-center
+      text-[rgb(0,255,210)]
+      ">
+        در حال بررسی دسترسی...
+      </div>
+    );
+  }
+
+  if (status === "unauthenticated") {
+    return <Navigate to="/admin/login" replace />;
+  }
+
+  if (status === "error") {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-3">
+        <p>ارتباط با سرور برقرار نشد.</p>
+        <button
+          onClick={() => window.location.reload()}
+          className="rounded-lg bg-blue-800 px-4 py-2 text-white"
+        >
+          تلاش مجدد
+        </button>
+      </div>
+    );
+  }
+
+  return <Outlet context={admin} />;
+};
+
+export default AdminGuard;

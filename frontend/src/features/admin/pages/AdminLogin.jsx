@@ -11,8 +11,8 @@ const AdminLogin = () => {
 
   const navigate = useNavigate();
   
-  const [showPass,setShowPass] = useState(false)
   const [nameOrPhone,setNameOrPhone] = useState("");
+  const [showPass,setShowPass] = useState(false);
   const [password,setPassword] = useState("");
   const [forget,setForget] = useState("");
   const [phone,setPhone] = useState("");
@@ -48,6 +48,7 @@ const handleLogin = async (e) =>  {
         "http://localhost:8000/api/admin/login-admin.php",
         {
           method: "POST",
+          credentials: "include",
           headers: {"Content-Type" : "application/json"},
           body: JSON.stringify({
             identifier: nameOrPhone.trim(),

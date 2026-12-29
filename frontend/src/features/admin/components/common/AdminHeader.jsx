@@ -3,7 +3,7 @@ import { FaUserCircle } from "react-icons/fa";
 import { VscBellDot } from "react-icons/vsc";
 
 
-const AdminHeader = () => {
+const AdminHeader = ({userName,adminRole}) => {
   return (
     <div
     className='

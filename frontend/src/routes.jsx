@@ -1,5 +1,8 @@
+
 import React from 'react'
 import { createBrowserRouter } from 'react-router'
+
+// Customer components and pages
 import RootLayout from './features/customer/components/layout/RootLayout'
 import Home from "./features/customer/pages/Home"
 import PageCourse from "./features/customer/pages/Course"
@@ -15,127 +18,180 @@ import FinalPayment from './features/customer/pages/FinalPayment'
 import PanelUser from './features/customer/pages/PanelUser'
 import Alows from './features/customer/pages/Alows'
 import Regulation from './features/customer/pages/Regulation'
+
+// Admin authentication and recovery pages
 import AdminLogin from './features/admin/pages/AdminLogin'
+import ChangPsswordAdmin from './features/admin/pages/ChangPsswordAdmin'
+import ChangeUsernameAdmin from './features/admin/pages/ChangeUsernameAdmin'
+import RecivingCode from './features/admin/pages/RecivingCode'
+
+// Admin layout, protection and dashboard pages
+import AdminGuard from './features/admin/AdminGuard'
 import AdminLayout from './features/admin/components/Layouts/AdminLayout'
 import AdminDashboard from './features/admin/pages/AdminDashboard'
 import Users from './features/admin/pages/Users'
 import Courses from './features/admin/pages/Courses'
 import Books from './features/admin/pages/Books'
 import Transactions from './features/admin/pages/Transactions'
-import ChangPsswordAdmin from './features/admin/pages/ChangPsswordAdmin'
-import ChangeUsernameAdmin from './features/admin/pages/ChangeUsernameAdmin'
-import RecivingCode from './features/admin/pages/RecivingCode'
+
 
 const router = createBrowserRouter([
+
+    // =====================================
+    // CUSTOMER ROUTES
+    // =====================================
+
     {
         path: "/",
-        element: <RootLayout/>,
-        children:[
+        element: <RootLayout />,
+        children: [
+
             {
                 index: true,
-                element: <Home/>
+                element: <Home />
             },
+
             {
                 path: "year/:yearId",
-                element: <PageCourse/>
+                element: <PageCourse />
             },
 
             {
                 path: "login",
-                element: <Login/>,
-                handle:{hideHeaderFooter:true}
+                element: <Login />,
+                handle: { hideHeaderFooter: true }
             },
+
             {
                 path: "register",
-                element: <Register/>,
-                handle: {hideHeaderFooter:true}
+                element: <Register />,
+                handle: { hideHeaderFooter: true }
             },
+
             {
                 path: "aboutUs",
-                element: <AboutUs/>
+                element: <AboutUs />
             },
+
             {
                 path: "contactUs",
-                element: <ContactUs/>
+                element: <ContactUs />
             },
+
             {
                 path: "year/:yearId/:titleCase/:numChapter",
-                element: <Chapter/>
+                element: <Chapter />
             },
+
             {
                 path: "year/buy/:yearId",
-                element: <Buy/>
+                element: <Buy />
             },
+
             {
                 path: "basket-shop",
-                element: <BasketShop/>
+                element: <BasketShop />
             },
+
             {
-                path: 'get-address',
-                element: <Payment/>
+                path: "get-address",
+                element: <Payment />
             },
+
             {
                 path: "final-payment",
-                element: <FinalPayment/>
+                element: <FinalPayment />
             },
+
             {
                 path: "panel-user",
-                element: <PanelUser/>,
-                handle:{hideHeaderFooter:true}
+                element: <PanelUser />,
+                handle: { hideHeaderFooter: true }
             },
+
             {
                 path: "page-alows",
-                element: <Alows/>
+                element: <Alows />
             },
+
             {
                 path: "regulation-site",
-                element: <Regulation/>
+                element: <Regulation />
             }
-            
+
         ]
     },
+
+
+    // =====================================
+    // ADMIN LOGIN AND RECOVERY ROUTES
+    // =====================================
+
     {
         path: "/admin/login",
-        element: <AdminLogin/>
-    },
-    {
-        path: "/admin/changePssword",
-        element: <ChangPsswordAdmin/>
-    },
-    {
-        path: "/admin/changeUsername",
-        element: <ChangeUsernameAdmin/>
-    },
-    {
-        path: "/recive-code",
-        element: <RecivingCode/>
+        element: <AdminLogin />
     },
 
     {
+        path: "/admin/changePssword",
+        element: <ChangPsswordAdmin />
+    },
+
+    {
+        path: "/admin/changeUsername",
+        element: <ChangeUsernameAdmin />
+    },
+
+    {
+        path: "/recive-code",
+        element: <RecivingCode />
+    },
+
+
+    // =====================================
+    // PROTECTED ADMIN DASHBOARD ROUTES
+    // =====================================
+
+    {
         path: "/admin",
-        element: <AdminLayout />,
+        element: <AdminGuard />,
+
         children: [
+
             {
-            index: true,
-            element: <AdminDashboard />,
-            },
-            {
-            path: "users",
-            element: <Users />,
-            },
-            {
-                path: "courses",
-                element: <Courses />
-            },
-            {
-            path: "books",
-            element: <Books />,
-            },
-            {
-            path: "transactions",
-            element: <Transactions />,
-            },
-        ],
+                element: <AdminLayout />,
+
+                children: [
+
+                    {
+                        index: true,
+                        element: <AdminDashboard />
+                    },
+
+                    {
+                        path: "users",
+                        element: <Users />
+                    },
+
+                    {
+                        path: "courses",
+                        element: <Courses />
+                    },
+
+                    {
+                        path: "books",
+                        element: <Books />
+                    },
+
+                    {
+                        path: "transactions",
+                        element: <Transactions />
+                    }
+
+                ]
+            }
+
+        ]
     }
 
 ])

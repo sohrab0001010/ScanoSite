@@ -1,9 +1,12 @@
 import React from 'react'
 import AdminSidbar from '../common/AdminSidbar'
 import AdminHeader from '../common/AdminHeader'
-import { Outlet } from 'react-router'
+import { Outlet, useOutletContext } from 'react-router'
 
 const AdminLayout = () => {
+
+  const admin = useOutletContext();
+
   return (
     <section
     className='
@@ -21,11 +24,14 @@ const AdminLayout = () => {
       "
       >
         <div className="top">
-          <AdminHeader/>
+          <AdminHeader
+          userName={admin.username}
+          adminRole={admin.role}
+          />
         </div>
         <div className="bottom">
           {/* content */}
-          <Outlet/>
+          <Outlet context={admin}/>
         </div>
       </div>
 
@@ -33,7 +39,9 @@ const AdminLayout = () => {
       right
       bg-blue-200
       ">
-        <AdminSidbar/>
+        <AdminSidbar
+        adminRole={admin.role}
+        />
 
       </div>
 

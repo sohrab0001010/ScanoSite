@@ -33,6 +33,7 @@ import Users from './features/admin/pages/Users'
 import Courses from './features/admin/pages/Courses'
 import Books from './features/admin/pages/Books'
 import Transactions from './features/admin/pages/Transactions'
+import Messages from './features/admin/pages/Messages'
 
 
 const router = createBrowserRouter([
@@ -186,6 +187,11 @@ const router = createBrowserRouter([
                     {
                         path: "transactions",
                         element: <Transactions />
+                    },
+
+                    {
+                        path: "messages",
+                        element: <Messages/>
                     }
 
                 ]

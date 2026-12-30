@@ -1,22 +1,127 @@
 import React from 'react'
-import { FaUserCircle } from "react-icons/fa";
-import { VscBellDot } from "react-icons/vsc";
+import { FaBell, FaUserCircle } from "react-icons/fa";
+import { LiaSearchengin } from "react-icons/lia";
 
 
-const AdminHeader = ({userName,adminRole}) => {
+
+const AdminHeader = ({userName,adminRole,name}) => {
   return (
     <div
     className='
     h-full
     bg-[linear-gradient(135deg,#071A4A,#123B87,#174EA6,#0B1F55)]
-    text-[rgb(0,255,210)]
+    text-[rgb(0,230,255)]
     px-8
     py-4
     rounded-b-lg
     grid
-    grid-cols-[1fr_1fr_5fr]
+    grid-cols-[1fr_3fr_1fr]
     '
     >
+
+      <div
+      className="
+      left
+      flex
+      items-center
+      justify-center
+      gap-2
+      bg-[rgba(0,220,255,0.1)]
+      rounded-xl
+      "
+      >
+       <div
+       className='
+       flex
+       gap-2
+       items-center
+       justify-center
+       '
+       >
+        <div
+        className='
+        bg-[linear-gradient(rgb(0,220,255),rgb(107,143,228))]
+        rounded-full
+        p-2
+        cursor-pointer
+        '
+        >
+          <FaUserCircle
+          size={36}
+          className='
+          text-[rgb(0,0,50)]
+          '
+          />
+        </div>
+        <span>{userName}</span>
+       </div>
+
+       <div
+       className='
+       p-1
+       border
+       border-white/50
+       bg-white/20
+       rounded-lg
+       cursor-pointer
+       '
+       >
+        <FaBell
+        size={23}
+        className='
+        text-[rgb(0,0,0,0.3)]
+        '
+        />
+       </div>
+      </div>
+
+      <div
+      className="
+      center
+      flex
+      flex-col
+      items-center
+      justify-center
+      px-8
+      "
+      >
+        <div
+        className='
+        bg-white/10
+        w-full
+        text-xl
+        rounded-lg
+        outline-none
+        duration-200
+        focus-within:shadow-[0px_0px_10px_0px_rgb(0,210,255)]
+        grid
+        grid-cols-[1fr_9fr]
+        items-center
+        justify-center
+        pl-2
+        '
+        >
+          <LiaSearchengin
+          size={23}
+          className='
+          text-[rgba(0,210,255,0.4)]
+          text-center
+          '
+          />
+          <input 
+          dir='rtl'
+          type="text"
+          className='
+          w-full
+          h-full
+          px-4
+          py-2
+          outline-none
+          border-none
+          '
+          />
+        </div>
+      </div>
 
       <div 
       className="
@@ -27,55 +132,38 @@ const AdminHeader = ({userName,adminRole}) => {
       justify-center
       gap-2
       ">
-        <FaUserCircle
+        <span>
+          PANEL ADMIN
+        </span>
+        <div
         className='
-        text-4xl
-        cursor-pointer
-        '
-        />
-        <span>Admin</span>
-      </div>
-
-      <div
-      className="
-      flex
-      flex-col
-      py-5
-      "
-      >
-        <VscBellDot
-        className='
-        text-3xl
-        cursor-pointer
-        '
-        />
-      </div>
-
-      <div
-      className="
-      flex
-      flex-col
-      items-center
-      justify-center
-      px-8
-      "
-      >
-        <input 
-        dir='rtl'
-        type="text"
-        className='
-        bg-white
-        w-full
-        text-xl
-        text-gray-500
-        px-4
-        py-2
-        rounded-lg
+        bg-[rgba(200,255,200,0.1)]
         border
-        border-[rgb(0,255,210)]
-        outline-[rgb(0,255,210)]
+        border-[rgb(0,150,0)]
+        px-2
+        py-1
+        rounded-lg
+        flex
+        gap-2
+        justify-center
+        items-center
         '
-        />
+        >
+          <span
+          className='
+          w-3
+          h-3
+          bg-[rgb(0,255,0)]
+          shadow-[0px_0px_10px_0px_rgb(0,255,0)]
+          rounded-full
+          '
+          ></span>
+          <span
+          className='
+          text-[rgb(0,200,0)]
+          '
+          >online</span>
+        </div>
       </div>
 
     </div>

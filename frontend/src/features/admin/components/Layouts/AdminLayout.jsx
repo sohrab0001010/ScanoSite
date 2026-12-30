@@ -25,8 +25,13 @@ const AdminLayout = () => {
       >
         <div className="top">
           <AdminHeader
-          userName={admin.username}
+           userName={admin.username}
           adminRole={admin.role}
+          name="داشبورد مدیریت"
+          notificationCount={3}
+          onSearch={(value) => console.log(value)}
+          onNotificationClick={() => console.log("Notifications")}
+          onProfileClick={() => console.log("Profile")}
           />
         </div>
         <div className="bottom">

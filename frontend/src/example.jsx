@@ -1,358 +1,415 @@
 
-import React from 'react';
-import { NavLink } from 'react-router';
+import React from 'react'
 
-import {
-  FiGrid,
-  FiUsers,
-  FiBookOpen,
-  FiBook,
-  FiCreditCard,
-  FiMessageSquare,
-  FiChevronLeft,
-  FiLayers
-} from 'react-icons/fi';
+const AdminDashboard = () => {
 
-
-const AdminSidbar = () => {
-
-  const menuItems = [
+  const stats = [
     {
-      title: "داشبورد",
-      path: "/admin",
-      icon: FiGrid,
-      end: true
+      title: 'کل کاربران',
+      value: '2,450',
+      change: '+12%',
+      icon: '👥',
+      color: 'bg-blue-100 text-blue-700'
     },
     {
-      title: "کاربران",
-      path: "/admin/users",
-      icon: FiUsers
+      title: 'کل محصولات',
+      value: '384',
+      change: '+8%',
+      icon: '📦',
+      color: 'bg-cyan-100 text-cyan-700'
     },
     {
-      title: "دوره‌ها",
-      path: "/admin/courses",
-      icon: FiBookOpen
+      title: 'سفارشات',
+      value: '1,280',
+      change: '+18%',
+      icon: '🛒',
+      color: 'bg-indigo-100 text-indigo-700'
     },
     {
-      title: "کتاب‌ها",
-      path: "/admin/books",
-      icon: FiBook
-    },
-    {
-      title: "تراکنش‌ها",
-      path: "/admin/transactions",
-      icon: FiCreditCard
-    },
-    {
-      title: "پیام‌ها",
-      path: "/admin/messages",
-      icon: FiMessageSquare,
-      badge: 4
+      title: 'درآمد کل',
+      value: '185M',
+      change: '+15%',
+      icon: '💰',
+      color: 'bg-emerald-100 text-emerald-700'
     }
-  ];
+  ]
+
+  const orders = [
+    {
+      id: '#1024',
+      customer: 'علی محمدی',
+      amount: '2,500,000',
+      status: 'تکمیل شده',
+      color: 'bg-green-100 text-green-700'
+    },
+    {
+      id: '#1025',
+      customer: 'رضا احمدی',
+      amount: '1,800,000',
+      status: 'در انتظار',
+      color: 'bg-yellow-100 text-yellow-700'
+    },
+    {
+      id: '#1026',
+      customer: 'محمد رضایی',
+      amount: '4,200,000',
+      status: 'در حال ارسال',
+      color: 'bg-blue-100 text-blue-700'
+    },
+    {
+      id: '#1027',
+      customer: 'امیر حسینی',
+      amount: '950,000',
+      status: 'لغو شده',
+      color: 'bg-red-100 text-red-700'
+    }
+  ]
+
+  const chartData = [
+    { day: 'شنبه', height: '40%' },
+    { day: 'یکشنبه', height: '65%' },
+    { day: 'دوشنبه', height: '45%' },
+    { day: 'سه‌شنبه', height: '85%' },
+    { day: 'چهارشنبه', height: '55%' },
+    { day: 'پنجشنبه', height: '95%' },
+    { day: 'جمعه', height: '70%' }
+  ]
 
   return (
-
-    <aside
+    <div
       dir="rtl"
       className="
-        relative
-        flex
         min-h-screen
         w-full
-        flex-col
-        overflow-hidden
-        border-l
-        border-blue-100
-        bg-gradient-to-b
+        p-4 md:p-7
+        bg-gradient-to-br
         from-[#F0FAFF]
-        via-[#D6F1FF]
-        to-[#B5E5FA]
-        px-4
-        py-7
-        shadow-[0_0_25px_rgba(0,40,100,0.08)]
+        via-[#E4F4FF]
+        to-[#D5EAFE]
       "
     >
 
-      {/* Decorative Background */}
+      {/* Header */}
 
-      <div className="
-        pointer-events-none
-        absolute
-        -right-20
-        top-20
-        h-48
-        w-48
-        rounded-full
-        bg-cyan-300/20
-        blur-3xl
-      "/>
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
 
+        <div>
+          <h1 className="text-2xl font-bold text-[#123B87]">
+            داشبورد مدیریت
+          </h1>
 
-      {/* Sidebar Brand */}
-
-      <div className="
-        relative
-        mb-10
-        flex
-        items-center
-        gap-3
-        px-2
-      ">
-
-        <div className="
-          flex
-          h-12
-          w-12
-          items-center
-          justify-center
-          rounded-2xl
-          bg-gradient-to-br
-          from-[#071A4A]
-          to-[#174EA6]
-          text-cyan-300
-          shadow-lg
-          shadow-blue-900/20
-        ">
-          <FiLayers size={25}/>
+          <p className="text-sm text-slate-500 mt-2">
+            به پنل مدیریت اسکنو خوش آمدید
+          </p>
         </div>
 
-        <div className="flex flex-col gap-1">
-
-          <span className="
-            text-xl
-            font-black
-            tracking-widest
-            text-[#071A4A]
-          ">
-            SCANO
-          </span>
-
-          <span className="
-            text-[10px]
-            font-semibold
-            tracking-[2px]
-            text-blue-500
-          ">
-            ADMIN PANEL
-          </span>
-
-        </div>
-
-      </div>
-
-
-      {/* Menu Title */}
-
-      <div className="
-        relative
-        mb-4
-        flex
-        items-center
-        justify-between
-        px-3
-      ">
-
-        <span className="
-          text-xs
-          font-bold
-          text-slate-500
-        ">
-          مدیریت سیستم
-        </span>
-
-        <span className="
-          h-1.5
-          w-1.5
-          rounded-full
-          bg-cyan-500
-        "/>
-
-      </div>
-
-
-      {/* Navigation */}
-
-      <nav className="
-        relative
-        flex
-        flex-col
-        gap-2
-      ">
-
-        {menuItems.map((item) => {
-
-          const Icon = item.icon;
-
-          return (
-
-            <NavLink
-              key={item.path}
-              to={item.path}
-              end={item.end}
-              className={({ isActive }) => `
-                group
-                relative
-                flex
-                min-h-[54px]
-                items-center
-                justify-between
-                rounded-xl
-                px-3
-                py-3
-                transition-all
-                duration-300
-                ${
-                  isActive
-                    ? `
-                      bg-gradient-to-l
-                      from-[#071A4A]
-                      via-[#123B87]
-                      to-[#174EA6]
-                      text-white
-                      shadow-lg
-                      shadow-blue-900/20
-                    `
-                    : `
-                      text-[#24436B]
-                      hover:bg-white/60
-                      hover:text-[#071A4A]
-                      hover:translate-x-[-3px]
-                    `
-                }
-              `}
-            >
-
-              <div className="
-                flex
-                items-center
-                gap-3
-              ">
-
-                <Icon
-                  size={21}
-                  className="shrink-0"
-                />
-
-                <span className="
-                  text-sm
-                  font-semibold
-                ">
-                  {item.title}
-                </span>
-
-              </div>
-
-
-              <div className="
-                flex
-                items-center
-                gap-2
-              ">
-
-                {item.badge && (
-
-                  <span className="
-                    flex
-                    h-5
-                    min-w-5
-                    items-center
-                    justify-center
-                    rounded-full
-                    bg-rose-500
-                    px-1.5
-                    text-[10px]
-                    font-bold
-                    text-white
-                  ">
-                    {item.badge}
-                  </span>
-
-                )}
-
-                <FiChevronLeft
-                  size={16}
-                  className="
-                    opacity-0
-                    transition-all
-                    duration-200
-                    group-hover:translate-x-[-2px]
-                    group-hover:opacity-70
-                  "
-                />
-
-              </div>
-
-            </NavLink>
-
-          );
-
-        })}
-
-      </nav>
-
-
-      {/* Bottom Information */}
-
-      <div className="
-        relative
-        mt-auto
-        pt-10
-      ">
-
         <div className="
-          rounded-2xl
-          border
-          border-white/80
-          bg-white/50
-          p-4
+          flex items-center gap-3
+          bg-white/70 backdrop-blur-xl
+          border border-white
+          rounded-2xl px-4 py-3
           shadow-sm
-          backdrop-blur-md
+        ">
+          <div className="text-2xl">👤</div>
+
+          <div>
+            <p className="text-sm font-bold text-slate-700">
+              مدیر سیستم
+            </p>
+
+            <p className="text-xs text-slate-400">
+              خوش آمدید!
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+
+      {/* Statistics Cards */}
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
+
+        {stats.map((item, index) => (
+
+          <div
+            key={index}
+            className="
+              bg-white/70 backdrop-blur-xl
+              border border-white
+              rounded-2xl p-5
+              shadow-[0_5px_20px_rgba(30,80,150,0.07)]
+              hover:-translate-y-1
+              transition-all duration-300
+            "
+          >
+
+            <div className="flex justify-between items-center">
+
+              <div>
+                <p className="text-sm text-slate-500 mb-3">
+                  {item.title}
+                </p>
+
+                <h2 className="text-2xl font-bold text-[#123B87]">
+                  {item.value}
+                </h2>
+              </div>
+
+              <div className={`
+                w-12 h-12 rounded-xl
+                flex items-center justify-center
+                text-2xl
+                ${item.color}
+              `}>
+                {item.icon}
+              </div>
+
+            </div>
+
+            <p className="text-xs text-green-600 mt-4">
+              {item.change} نسبت به ماه گذشته
+            </p>
+
+          </div>
+
+        ))}
+
+      </div>
+
+
+      {/* Chart and Quick Access */}
+
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-8">
+
+        {/* Sales Chart */}
+
+        <div className="
+          xl:col-span-2
+          bg-white/75 backdrop-blur-xl
+          border border-white
+          rounded-2xl p-5
+          shadow-sm
         ">
 
-          <div className="
-            mb-3
-            flex
-            items-center
-            gap-2
-          ">
+          <div className="flex justify-between items-center mb-8">
+
+            <div>
+              <h3 className="font-bold text-[#123B87]">
+                آمار فروش
+              </h3>
+
+              <p className="text-xs text-slate-400 mt-2">
+                بررسی فروش در هفته جاری
+              </p>
+            </div>
 
             <span className="
-              h-2
-              w-2
-              rounded-full
-              bg-emerald-500
-              shadow-[0_0_8px_rgba(16,185,129,0.7)]
-            "/>
-
-            <span className="
-              text-xs
-              font-bold
-              text-[#123B87]
+              text-xs text-blue-700
+              bg-blue-50 rounded-lg
+              px-3 py-2
             ">
-              سیستم فعال است
+              این هفته
             </span>
 
           </div>
 
-          <p className="
-            text-[10px]
-            leading-5
-            text-slate-500
+          <div className="
+            h-52 flex items-end
+            justify-around gap-3
+            border-b border-slate-200
+            pb-2
           ">
-            پنل مدیریت Scano
-            <br/>
-            نسخه مدیریتی
-          </p>
+
+            {chartData.map((item, index) => (
+
+              <div
+                key={index}
+                className="flex-1 h-full flex flex-col justify-end items-center gap-3"
+              >
+
+                <div
+                  className="
+                    w-full max-w-12
+                    rounded-t-lg
+                    bg-gradient-to-t
+                    from-[#174EA6]
+                    to-[#80D5F5]
+                    hover:from-[#123B87]
+                    hover:to-[#42BDEB]
+                    transition-all
+                  "
+                  style={{ height: item.height }}
+                />
+
+                <span className="text-[10px] sm:text-xs text-slate-500">
+                  {item.day}
+                </span>
+
+              </div>
+
+            ))}
+
+          </div>
+
+        </div>
+
+
+        {/* Quick Access */}
+
+        <div className="
+          bg-white/75 backdrop-blur-xl
+          border border-white
+          rounded-2xl p-5
+          shadow-sm
+        ">
+
+          <h3 className="font-bold text-[#123B87] mb-5">
+            دسترسی سریع
+          </h3>
+
+          <div className="flex flex-col gap-3">
+
+            {[
+              ['➕', 'افزودن محصول'],
+              ['👥', 'مدیریت کاربران'],
+              ['🛒', 'مدیریت سفارشات'],
+              ['⚙️', 'تنظیمات فروشگاه']
+            ].map(([icon, title], index) => (
+
+              <button
+                key={index}
+                className="
+                  w-full flex items-center gap-3
+                  p-3 rounded-xl
+                  bg-blue-50/70
+                  hover:bg-blue-100
+                  text-slate-700
+                  text-sm font-medium
+                  transition-all
+                "
+              >
+                <span className="text-xl">{icon}</span>
+                {title}
+                <span className="mr-auto text-slate-400">←</span>
+              </button>
+
+            ))}
+
+          </div>
 
         </div>
 
       </div>
 
-    </aside>
 
-  );
+      {/* Recent Orders */}
 
-};
+      <div className="
+        bg-white/75 backdrop-blur-xl
+        border border-white
+        rounded-2xl p-5
+        shadow-sm
+        overflow-hidden
+      ">
 
-export default AdminSidbar;
+        <div className="flex justify-between items-center mb-6">
+
+          <div>
+            <h3 className="font-bold text-[#123B87]">
+              آخرین سفارشات
+            </h3>
+
+            <p className="text-xs text-slate-400 mt-2">
+              آخرین تراکنش‌های ثبت شده در فروشگاه
+            </p>
+          </div>
+
+          <button className="
+            text-xs text-blue-700
+            hover:text-blue-900
+            font-bold
+          ">
+            مشاهده همه ←
+          </button>
+
+        </div>
+
+        <div className="overflow-x-auto">
+
+          <table className="w-full min-w-[600px] text-sm text-right">
+
+            <thead>
+              <tr className="text-slate-400 border-b border-slate-200">
+
+                <th className="py-4 font-medium">شماره سفارش</th>
+                <th className="py-4 font-medium">نام مشتری</th>
+                <th className="py-4 font-medium">مبلغ (تومان)</th>
+                <th className="py-4 font-medium">وضعیت</th>
+
+              </tr>
+            </thead>
+
+            <tbody>
+
+              {orders.map((order, index) => (
+
+                <tr
+                  key={index}
+                  className="
+                    border-b border-slate-100
+                    last:border-none
+                    hover:bg-blue-50/50
+                    transition-colors
+                  "
+                >
+
+                  <td className="py-5 font-bold text-[#174EA6]">
+                    {order.id}
+                  </td>
+
+                  <td className="py-5 text-slate-700">
+                    {order.customer}
+                  </td>
+
+                  <td className="py-5 text-slate-700">
+                    {order.amount}
+                  </td>
+
+                  <td className="py-5">
+
+                    <span className={`
+                      px-3 py-1.5
+                      rounded-lg text-xs
+                      font-medium
+                      ${order.color}
+                    `}>
+                      {order.status}
+                    </span>
+
+                  </td>
+
+                </tr>
+
+              ))}
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+
+      {/* Footer */}
+
+      <div className="text-center text-xs text-slate-400 mt-8">
+        Scano Admin Panel © 2026
+      </div>
+
+    </div>
+  )
+}
+
+export default AdminDashboard

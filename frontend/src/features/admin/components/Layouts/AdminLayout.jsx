@@ -13,6 +13,10 @@ const AdminLayout = () => {
     min-h-screen
     grid
     grid-cols-[17fr_3fr]
+    bg-gradient-to-br
+    from-[#F0FAFF]
+    via-[#E4F4FF]
+    to-[#D5EAFE]
     '
     >
 
@@ -34,7 +38,10 @@ const AdminLayout = () => {
           onProfileClick={() => console.log("Profile")}
           />
         </div>
-        <div className="bottom">
+        <div 
+        className="
+        bottom
+        ">
           {/* content */}
           <Outlet context={admin}/>
         </div>

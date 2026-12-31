@@ -19,6 +19,7 @@ const AdminHeader = ({userName,adminRole,name}) => {
     '
     >
 
+      {/*section left*/}
       <div
       className="
       left
@@ -75,6 +76,7 @@ const AdminHeader = ({userName,adminRole,name}) => {
        </div>
       </div>
 
+      {/*section center*/}
       <div
       className="
       center
@@ -123,6 +125,7 @@ const AdminHeader = ({userName,adminRole,name}) => {
         </div>
       </div>
 
+      {/*section right*/}
       <div 
       className="
       admin
@@ -133,7 +136,7 @@ const AdminHeader = ({userName,adminRole,name}) => {
       gap-2
       ">
         <span>
-          PANEL ADMIN
+          پنل مدیریت
         </span>
         <div
         className='

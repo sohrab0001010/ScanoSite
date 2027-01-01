@@ -27,19 +27,19 @@ const AdminGuard = () => {
         const data = await response.json();
   
         if (!active) return
+        
+        if (response.status === 401 || response.status === 403) {
+          setStatus("unauthenticated");
+          return
+        } 
   
         if (!response.ok || !data.success) {
           setStatus("error");
           return
         }
   
-        if (response.status === 401 || response.status === 403) {
-          setStatus("unauthenticated");
-          return
-        } 
-  
         setStatus("authenticated");
-        setAdmin(data.user);
+        setAdmin(data.user)
 
       } catch (error) {
         console.log("dont connection to server");

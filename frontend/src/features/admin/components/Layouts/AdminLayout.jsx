@@ -7,6 +7,8 @@ const AdminLayout = () => {
 
   const admin = useOutletContext();
 
+  console.log("ADMIN LAYOUT:", admin);
+
   return (
     <section
     className='
